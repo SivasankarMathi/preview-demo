@@ -1,0 +1,134 @@
+{
+  "news": [
+    {
+      "title": "Study: AI had limited effect in 2025 election but may impact future ones",
+      "summary": "Artificial intelligence did not appear to significantly influence voter behaviour or the outcome of Trinidad and Tobago's 2025 general election. However, researchers warn AI could have a larger impact on future elections.",
+      "url": "http://www.guardian.co.tt/news/study-ai-had-limited-effect-in-2025-election-but-may-impact-future-ones-6.2.2625076.b3b0a7aeac",
+      "publishedAt": "2026-07-13T01:00:00Z"
+    },
+    {
+      "title": "Amid criticism, Meta reins in new AI tool that automatically accessed public Instagram images",
+      "summary": "Meta has pulled the plug on a feature of a recently launched AI tool following criticism that it made Instagram accounts fodder for use in creating AI-generated content. The move highlights growing scrutiny over how tech giants use public social media data for AI training.",
+      "url": "https://www.localsyr.com/news/national/ap-amid-criticism-meta-reins-in-new-ai-tool-that-automatically-accessed-public-instagram-images/",
+      "publishedAt": "2026-07-12T06:00:00Z"
+    },
+    {
+      "title": "Microsoft carbon emissions rose 25% in 2025 amid AI data center boom",
+      "summary": "Microsoft produced 34 million metric tons of CO2 equivalent in 2025, a 25% increase driven by the rapid expansion of AI data centers. The surge puts the company's 2030 carbon-negative pledge under serious pressure.",
+      "url": "https://finance.yahoo.com/technology/ai/articles/microsoft-carbon-emissions-rose-25-134252208.html",
+      "publishedAt": "2026-07-11T12:00:00Z"
+    },
+    {
+      "title": "Thailand: Artificial Intelligence Readiness Assessment Report",
+      "summary": "UNESCO published a multi-stakeholder assessment of AI governance in Thailand, evaluating the country's preparedness for responsible AI adoption. The report covers policy frameworks, infrastructure, and human capacity.",
+      "url": "https://www.unesco.org/en/articles/thailand-artificial-intelligence-readiness-assessment-report",
+      "publishedAt": "2026-06-22T00:00:00Z"
+    },
+    {
+      "title": "81 AI in Education Statistics 2026 [Global Usage & Impact]",
+      "summary": "Approximately 54% of students use AI on a daily or weekly basis, and 86% of students use multiple AI tools worldwide. The data highlights the rapid normalization of AI as an educational tool across global institutions.",
+      "url": "https://www.demandsage.com/ai-in-education-statistics/",
+      "publishedAt": "2026-06-13T00:00:00Z"
+    },
+    {
+      "title": "Market Trends 2025/26: Artificial Intelligence Disclosures",
+      "summary": "A Mayer Brown practice note surveys 2025-2026 market practice for AI-related disclosures in public company filings. The report finds growing pressure on companies to be transparent about their AI usage and risks.",
+      "url": "https://www.mayerbrown.com/en/insights/publications/2026/05/market-trends-2025-26-artificial-intelligence-disclosures",
+      "publishedAt": "2026-05-15T00:00:00Z"
+    },
+    {
+      "title": "Accelerating Innovation: Pfizer's 2025 AI Festival",
+      "summary": "Pfizer hosted its 2025 AI Festival, celebrating the integration of responsible AI across its drug discovery and development pipelines. The event underscored the pharmaceutical industry's growing reliance on AI for faster, more targeted innovation.",
+      "url": "https://www.pfizer.com/news/articles/accelerating_innovation_pfizers_2025_ai_festival",
+      "publishedAt": "2026-05-01T00:00:00Z"
+    },
+    {
+      "title": "Top Online Master's Programs in Artificial Intelligence for Career Changers (2025-2026)",
+      "summary": "Nexford University highlights top online AI master's programs tailored for professionals looking to transition into AI roles without a traditional computer science background. Programs focus on practical, business-oriented AI skill-building.",
+      "url": "https://www.nexford.edu/insights/top-online-masters-programs-in-artificial-intelligence-for-career-changers",
+      "publishedAt": "2026-05-01T00:00:00Z"
+    }
+  ],
+  "models": [
+    {
+      "name": "sentence-transformers/all-MiniLM-L6-v2",
+      "downloads": 253486874,
+      "likes": 5060,
+      "task": "sentence-similarity"
+    },
+    {
+      "name": "cross-encoder/ms-marco-MiniLM-L6-v2",
+      "downloads": 85011602,
+      "likes": 278,
+      "task": "text-ranking"
+    },
+    {
+      "name": "google-bert/bert-base-uncased",
+      "downloads": 72570258,
+      "likes": 2703,
+      "task": "fill-mask"
+    },
+    {
+      "name": "BAAI/bge-small-en-v1.5",
+      "downloads": 66405423,
+      "likes": 508,
+      "task": "feature-extraction"
+    },
+    {
+      "name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "downloads": 50198382,
+      "likes": 1313,
+      "task": "sentence-similarity"
+    },
+    {
+      "name": "google/electra-base-discriminator",
+      "downloads": 49780827,
+      "likes": 138,
+      "task": "unknown"
+    },
+    {
+      "name": "BAAI/bge-m3",
+      "downloads": 34659039,
+      "likes": 3222,
+      "task": "sentence-similarity"
+    },
+    {
+      "name": "sentence-transformers/all-mpnet-base-v2",
+      "downloads": 32593892,
+      "likes": 1325,
+      "task": "sentence-similarity"
+    }
+  ],
+  "locations": [
+    {
+      "name": "OpenAI",
+      "lat": 37.7749,
+      "lng": -122.4194,
+      "description": "San Francisco, CA"
+    },
+    {
+      "name": "Anthropic",
+      "lat": 37.7831,
+      "lng": -122.4039,
+      "description": "San Francisco, CA"
+    },
+    {
+      "name": "Google DeepMind",
+      "lat": 51.5074,
+      "lng": -0.1278,
+      "description": "London, UK"
+    },
+    {
+      "name": "Meta AI",
+      "lat": 37.453,
+      "lng": -122.1817,
+      "description": "Menlo Park, CA"
+    },
+    {
+      "name": "Mistral AI",
+      "lat": 48.8566,
+      "lng": 2.3522,
+      "description": "Paris, France"
+    }
+  ]
+}
