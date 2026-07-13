@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Trends Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0d0f14;
+    --surface:  #161920;
+    --surface2: #1e2230;
+    --border:   #2a2f3d;
+    --text:     #e2e8f0;
+    --muted:    #6b7280;
+    --accent:   #6366f1;
+    --accent2:  #22d3ee;
+    --green:    #10b981;
+    --orange:   #f97316;
+    --red:      #ef4444;
+  }
+
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 2rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .header-right {
+    display: flex; align-items: center; gap: 1.2rem;
+  }
+  .live-badge {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.75rem; font-weight: 500;
+    color: var(--green);
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.25);
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  #last-updated { font-size: 0.75rem; color: var(--muted); }
+
+  /* ── Layout ── */
+  main {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 1.5rem 1.5rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto;
+    gap: 1.2rem;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.2rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.85rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.07em;
+    color: var(--muted);
+  }
+  .card-title span { font-size: 0.95rem; }
+  .card-body { padding: 1rem 1.2rem; }
+
+  /* ── Stat bar (top row) ── */
+  .stats-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.1rem 1.4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--accent-color, var(--accent));
+  }
+  .stat-label { font-size: 0.72rem; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+  .stat-value { font-size: 2rem; font-weight: 700; margin-top: 0.3rem; line-height: 1; }
+  .stat-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.35rem; }
+  .stat-icon { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-size: 2rem; opacity: 0.08; }
+
+  /* ── Chart cards ── */
+  .chart-trending { grid-column: 1 / 3; }
+  .chart-pipeline { grid-column: 3 / 4; }
+  .chart-canvas-wrap { padding: 1rem 1.2rem; height: 280px; position: relative; }
+
+  /* ── Map card ── */
+  .map-card { grid-column: 1 / -1; }
+  #map-container {
+    height: 380px;
+    position: relative;
+    background: #0a0c12;
+    overflow: hidden;
+  }
+  #world-map {
+    width: 100%; height: 100%;
+    display: block;
+  }
+  .map-pin {
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .map-pin:hover { transform: scale(1.3); }
+  .map-legend {
+    position: absolute; bottom: 12px; left: 12px;
+    background: rgba(13,15,20,0.85);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+    display: flex; flex-wrap: wrap; gap: 0.5rem 1rem;
+    font-size: 0.72rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 0.35rem; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ── News ── */
+  .news-card { grid-column: 1 / 3; }
+  .news-list { display: flex; flex-direction: column; gap: 0; }
+  .news-item {
+    display: flex; align-items: flex-start; gap: 0.9rem;
+    padding: 0.75rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none; color: inherit;
+    transition: background 0.15s;
+  }
+  .news-item:last-child { border-bottom: none; }
+  .news-item:hover { background: var(--surface2); }
+  .news-num {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 700; color: var(--muted);
+    margin-top: 2px;
+  }
+  .news-content { flex: 1; min-width: 0; }
+  .news-title { font-size: 0.82rem; font-weight: 500; line-height: 1.4; margin-bottom: 0.2rem; }
+  .news-meta { font-size: 0.68rem; color: var(--muted); }
+  .news-meta .source { color: var(--accent2); font-weight: 500; }
+  .news-snippet { font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* ── Model table ── */
+  .models-card { grid-column: 3 / 4; }
+  .model-list { display: flex; flex-direction: column; }
+  .model-item {
+    display: flex; align-items: center; gap: 0.7rem;
+    padding: 0.6rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.78rem;
+  }
+  .model-item:last-child { border-bottom: none; }
+  .model-rank { width: 18px; text-align: right; color: var(--muted); font-size: 0.7rem; font-weight: 600; flex-shrink: 0; }
+  .model-name { flex: 1; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .model-tag {
+    font-size: 0.62rem; font-weight: 500;
+    padding: 0.15rem 0.45rem; border-radius: 4px;
+    background: var(--surface2); color: var(--muted);
+    flex-shrink: 0; white-space: nowrap;
+  }
+  .model-score {
+    font-size: 0.7rem; font-weight: 700; color: var(--accent2);
+    flex-shrink: 0; width: 36px; text-align: right;
+  }
+  .model-bar-wrap { width: 60px; flex-shrink: 0; }
+  .model-bar { height: 4px; border-radius: 2px; background: var(--accent); }
+
+  /* ── Tooltip ── */
+  .map-tooltip {
+    position: absolute;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.78rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 10;
+    min-width: 160px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  .map-tooltip.visible { opacity: 1; }
+  .tooltip-name { font-weight: 700; font-size: 0.85rem; margin-bottom: 0.2rem; }
+  .tooltip-city { color: var(--muted); font-size: 0.72rem; }
+  .tooltip-founded { color: var(--accent2); font-size: 0.72rem; margin-top: 0.2rem; }
+
+  /* ── Loading skeleton ── */
+  .skeleton { background: var(--surface2); border-radius: 6px; animation: shimmer 1.5s infinite; }
+  @keyframes shimmer {
+    0%   { opacity: 0.4; }
+    50%  { opacity: 0.8; }
+    100% { opacity: 0.4; }
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .chart-trending, .news-card, .chart-pipeline, .models-card, .map-card { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🤖</div>
+    AI Trends Dashboard
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+    <div id="last-updated">Fetching…</div>
+  </div>
+</header>
+
+<main>
+  <!-- Stat cards -->
+  <div class="stats-row">
+    <div class="stat-card" style="--accent-color:#6366f1">
+      <div class="stat-label">Trending Models</div>
+      <div class="stat-value" id="stat-models">—</div>
+      <div class="stat-sub">This week on HuggingFace</div>
+      <div class="stat-icon">🔥</div>
+    </div>
+    <div class="stat-card" style="--accent-color:#22d3ee">
+      <div class="stat-label">Latest News</div>
+      <div class="stat-value" id="stat-news">—</div>
+      <div class="stat-sub">AI articles today</div>
+      <div class="stat-icon">📰</div>
+    </div>
+    <div class="stat-card" style="--accent-color:#10b981">
+      <div class="stat-label">AI Labs Mapped</div>
+      <div class="stat-value" id="stat-labs">5</div>
+      <div class="stat-sub">Global HQ locations</div>
+      <div class="stat-icon">🌍</div>
+    </div>
+    <div class="stat-card" style="--accent-color:#f97316">
+      <div class="stat-label">Top Trending Score</div>
+      <div class="stat-value" id="stat-top-score">—</div>
+      <div class="stat-sub" id="stat-top-model">Loading…</div>
+      <div class="stat-icon">⚡</div>
+    </div>
+  </div>
+
+  <!-- Trending models bar chart -->
+  <div class="card chart-trending">
+    <div class="card-header">
+      <div class="card-title"><span>📈</span> HuggingFace Trending Models — This Week</div>
+      <div style="font-size:0.7rem;color:var(--muted)">by Trending Score</div>
+    </div>
+    <div class="chart-canvas-wrap">
+      <canvas id="chart-trending"></canvas>
+    </div>
+  </div>
+
+  <!-- Pipeline donut -->
+  <div class="card chart-pipeline">
+    <div class="card-header">
+      <div class="card-title"><span>🧩</span> Pipeline Types</div>
+    </div>
+    <div class="chart-canvas-wrap" style="height:280px">
+      <canvas id="chart-pipeline"></canvas>
+    </div>
+  </div>
+
+  <!-- News -->
+  <div class="card news-card">
+    <div class="card-header">
+      <div class="card-title"><span>📰</span> Latest AI News</div>
+      <div style="font-size:0.7rem;color:var(--muted)">Past 24 hours</div>
+    </div>
+    <div class="news-list" id="news-list">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- Model list -->
+  <div class="card models-card">
+    <div class="card-header">
+      <div class="card-title"><span>🏆</span> Top 10 Models</div>
+      <div style="font-size:0.7rem;color:var(--muted)">Score</div>
+    </div>
+    <div class="model-list" id="model-list">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- World map -->
+  <div class="card map-card">
+    <div class="card-header">
+      <div class="card-title"><span>🌍</span> AI Lab HQ Locations</div>
+      <div style="font-size:0.7rem;color:var(--muted)">Interactive · hover for details</div>
+    </div>
+    <div id="map-container">
+      <svg id="world-map" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet">
+        <!-- Simplified world map paths -->
+        <defs>
+          <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#0e1420"/>
+            <stop offset="100%" stop-color="#080a0f"/>
+          </radialGradient>
+        </defs>
+        <rect width="1000" height="500" fill="url(#bgGrad)"/>
+        <!-- Grid lines -->
+        <g stroke="#1a2035" stroke-width="0.5" opacity="0.6">
+          <line x1="0" y1="125" x2="1000" y2="125"/>
+          <line x1="0" y1="250" x2="1000" y2="250"/>
+          <line x1="0" y1="375" x2="1000" y2="375"/>
+          <line x1="250" y1="0" x2="250" y2="500"/>
+          <line x1="500" y1="0" x2="500" y2="500"/>
+          <line x1="750" y1="0" x2="750" y2="500"/>
+        </g>
+        <!-- North America -->
+        <path d="M 60 80 L 120 60 L 200 55 L 250 70 L 270 100 L 260 140 L 240 170 L 210 200 L 200 230 L 180 250 L 160 260 L 130 260 L 100 240 L 80 210 L 60 180 L 50 150 L 55 110 Z" fill="#1a2540" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- Central America -->
+        <path d="M 150 260 L 180 250 L 195 270 L 185 290 L 170 300 L 155 290 Z" fill="#1a2540" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- South America -->
+        <path d="M 170 300 L 220 285 L 270 295 L 300 320 L 310 360 L 290 410 L 260 440 L 220 450 L 190 440 L 170 410 L 155 370 L 150 330 Z" fill="#1a2540" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- Greenland -->
+        <path d="M 310 30 L 360 20 L 390 40 L 380 70 L 350 80 L 320 65 Z" fill="#1a2540" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- Europe -->
+        <path d="M 440 70 L 480 65 L 510 75 L 530 90 L 520 110 L 500 120 L 480 130 L 460 125 L 445 115 L 440 95 Z" fill="#1e2a45" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- UK -->
+        <path d="M 430 80 L 445 75 L 450 90 L 440 100 L 430 95 Z" fill="#1e2a45" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- Scandinavia -->
+        <path d="M 460 40 L 490 35 L 505 50 L 500 70 L 480 65 L 460 70 Z" fill="#1e2a45" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- Africa -->
+        <path d="M 450 140 L 500 130 L 540 140 L 560 170 L 565 220 L 555 270 L 530 320 L 500 360 L 470 380 L 445 360 L 425 310 L 415 260 L 420 200 L 430 160 Z" fill="#1a2540" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- Middle East / Arabian peninsula -->
+        <path d="M 540 130 L 580 125 L 600 140 L 610 170 L 590 185 L 560 180 L 540 165 Z" fill="#1a2540" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- Russia/Central Asia -->
+        <path d="M 510 55 L 600 40 L 700 35 L 780 50 L 810 70 L 800 100 L 750 110 L 700 105 L 640 110 L 580 105 L 530 100 L 510 80 Z" fill="#1a2540" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- India -->
+        <path d="M 600 140 L 640 135 L 660 155 L 660 195 L 640 230 L 620 245 L 605 230 L 595 195 L 595 160 Z" fill="#1a2540" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- China/East Asia -->
+        <path d="M 670 80 L 750 75 L 800 85 L 820 110 L 810 140 L 780 155 L 740 155 L 700 145 L 675 130 L 665 105 Z" fill="#1a2540" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- SE Asia -->
+        <path d="M 730 160 L 770 155 L 790 175 L 780 200 L 755 205 L 735 190 Z" fill="#1a2540" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- Japan -->
+        <path d="M 830 90 L 850 85 L 860 100 L 850 115 L 835 112 Z" fill="#1a2540" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- Australia -->
+        <path d="M 750 290 L 830 275 L 880 285 L 900 315 L 895 355 L 860 380 L 810 385 L 765 370 L 740 340 L 735 305 Z" fill="#1a2540" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- New Zealand -->
+        <path d="M 920 350 L 935 340 L 945 355 L 938 375 L 925 375 Z" fill="#1a2540" stroke="#2a3555" stroke-width="0.8"/>
+        <!-- Equator line -->
+        <line x1="0" y1="250" x2="1000" y2="250" stroke="#1e3a2f" stroke-width="1" stroke-dasharray="4 6" opacity="0.5"/>
+        <!-- Pins injected by JS -->
+        <g id="pins"></g>
+      </svg>
+      <div class="map-legend" id="map-legend"></div>
+      <div class="map-tooltip" id="map-tooltip">
+        <div class="tooltip-name" id="tt-name"></div>
+        <div class="tooltip-city" id="tt-city"></div>
+        <div class="tooltip-founded" id="tt-founded"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ── Utilities ──────────────────────────────────────────────────────────────
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
+
+function relTime(dateStr) {
+  if (!dateStr || /ago/i.test(dateStr)) return dateStr || '';
+  const d = new Date(dateStr);
+  if (isNaN(d)) return dateStr;
+  const diff = Date.now() - d;
+  if (diff < 3600000) return Math.round(diff/60000) + 'm ago';
+  if (diff < 86400000) return Math.round(diff/3600000) + 'h ago';
+  return Math.round(diff/86400000) + 'd ago';
+}
+
+// ── Chart defaults ─────────────────────────────────────────────────────────
+Chart.defaults.color = '#6b7280';
+Chart.defaults.borderColor = '#2a2f3d';
+Chart.defaults.font.family = 'Inter, sans-serif';
+
+let trendingChart, pipelineChart;
+
+// ── Trending Bar Chart ─────────────────────────────────────────────────────
+function buildTrendingChart(models) {
+  const labels = models.map(m => m.id.split('/')[1] || m.id);
+  const scores = models.map(m => m.trendingScore);
+  const maxScore = Math.max(...scores);
+
+  const colors = scores.map((s, i) => {
+    const intensity = 0.4 + 0.6 * (s / maxScore);
+    return `rgba(99,102,241,${intensity})`;
+  });
+  colors[0] = 'rgba(34,211,238,0.9)'; // top model highlight
+
+  const ctx = document.getElementById('chart-trending').getContext('2d');
+  if (trendingChart) trendingChart.destroy();
+  trendingChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Trending Score',
+        data: scores,
+        backgroundColor: colors,
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: (items) => models[items[0].dataIndex].id,
+            afterLabel: (item) => {
+              const m = models[item.dataIndex];
+              return [`❤️ ${fmt(m.likes)} likes`, `⬇️ ${fmt(m.downloads)} downloads`];
+            }
+          },
+          backgroundColor: '#1e2230',
+          borderColor: '#2a2f3d',
+          borderWidth: 1,
+          titleColor: '#e2e8f0',
+          bodyColor: '#9ca3af',
+          padding: 10,
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { maxRotation: 35, font: { size: 10 } }
+        },
+        y: {
+          grid: { color: '#1e2230' },
+          ticks: { font: { size: 10 } }
+        }
+      }
+    }
+  });
+}
+
+// ── Pipeline Donut ─────────────────────────────────────────────────────────
+function buildPipelineChart(models) {
+  const counts = {};
+  models.forEach(m => {
+    const tag = m.pipeline_tag || 'other';
+    counts[tag] = (counts[tag] || 0) + 1;
+  });
+  const labels = Object.keys(counts);
+  const data   = Object.values(counts);
+  const palette = ['#6366f1','#22d3ee','#10b981','#f97316','#ef4444','#a855f7','#eab308'];
+
+  const ctx = document.getElementById('chart-pipeline').getContext('2d');
+  if (pipelineChart) pipelineChart.destroy();
+  pipelineChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: palette.slice(0, labels.length),
+        borderColor: '#161920',
+        borderWidth: 3,
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '62%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            boxWidth: 10,
+            padding: 12,
+            font: { size: 10 }
+          }
+        },
+        tooltip: {
+          backgroundColor: '#1e2230',
+          borderColor: '#2a2f3d',
+          borderWidth: 1,
+        }
+      }
+    }
+  });
+}
+
+// ── News list ──────────────────────────────────────────────────────────────
+function buildNewsList(articles) {
+  const container = document.getElementById('news-list');
+  container.innerHTML = '';
+  articles.forEach((a, i) => {
+    const el = document.createElement('a');
+    el.className = 'news-item';
+    el.href = a.url || '#';
+    el.target = '_blank';
+    el.rel = 'noopener noreferrer';
+    const timeStr = relTime(a.date);
+    el.innerHTML = `
+      <div class="news-num">${i + 1}</div>
+      <div class="news-content">
+        <div class="news-title">${escHtml(a.title)}</div>
+        <div class="news-meta"><span class="source">${escHtml(a.source)}</span>${timeStr ? ' · ' + escHtml(timeStr) : ''}</div>
+        ${a.snippet ? `<div class="news-snippet">${escHtml(a.snippet)}</div>` : ''}
+      </div>
+    `;
+    container.appendChild(el);
+  });
+  document.getElementById('stat-news').textContent = articles.length;
+}
+
+// ── Model list ─────────────────────────────────────────────────────────────
+function buildModelList(models) {
+  const max = models[0]?.trendingScore || 1;
+  const container = document.getElementById('model-list');
+  container.innerHTML = '';
+  models.forEach((m, i) => {
+    const pct = Math.round((m.trendingScore / max) * 100);
+    const shortName = m.id.split('/')[1] || m.id;
+    const el = document.createElement('div');
+    el.className = 'model-item';
+    el.innerHTML = `
+      <div class="model-rank">${i + 1}</div>
+      <div class="model-name" title="${escHtml(m.id)}">${escHtml(shortName)}</div>
+      <div class="model-tag">${escHtml(m.pipeline_tag || 'other')}</div>
+      <div class="model-bar-wrap"><div class="model-bar" style="width:${pct}%"></div></div>
+      <div class="model-score">${m.trendingScore}</div>
+    `;
+    container.appendChild(el);
+  });
+  document.getElementById('stat-models').textContent = models.length;
+  if (models[0]) {
+    document.getElementById('stat-top-score').textContent = models[0].trendingScore;
+    const shortTop = models[0].id.split('/')[1] || models[0].id;
+    document.getElementById('stat-top-model').textContent = shortTop;
+  }
+}
+
+// ── World Map Pins ─────────────────────────────────────────────────────────
+// Equirectangular projection  lon → x   lat → y
+// viewBox 0 0 1000 500
+function latLngToXY(lat, lng) {
+  const x = (lng + 180) * (1000 / 360);
+  const y = (90 - lat)  * (500 / 180);
+  return { x, y };
+}
+
+function buildMap(locations) {
+  const pinsG  = document.getElementById('pins');
+  const legend = document.getElementById('map-legend');
+  const tooltip = document.getElementById('map-tooltip');
+  const svg = document.getElementById('world-map');
+  pinsG.innerHTML  = '';
+  legend.innerHTML = '';
+
+  locations.forEach(loc => {
+    const { x, y } = latLngToXY(loc.lat, loc.lng);
+
+    // Pulse ring
+    const ring = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    ring.setAttribute('cx', x); ring.setAttribute('cy', y); ring.setAttribute('r', 16);
+    ring.setAttribute('fill', 'none');
+    ring.setAttribute('stroke', loc.color);
+    ring.setAttribute('stroke-width', '1.5');
+    ring.setAttribute('opacity', '0.25');
+    pinsG.appendChild(ring);
+
+    // Pin circle
+    const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circle.setAttribute('cx', x); circle.setAttribute('cy', y); circle.setAttribute('r', 8);
+    circle.setAttribute('fill', loc.color);
+    circle.setAttribute('stroke', '#0d0f14');
+    circle.setAttribute('stroke-width', '2');
+    circle.classList.add('map-pin');
+
+    // Label
+    const text = document.createElementNS('http://www.w3.org/2000/svg','text');
+    text.setAttribute('x', x + 12); text.setAttribute('y', y + 4);
+    text.setAttribute('fill', '#e2e8f0');
+    text.setAttribute('font-size', '9');
+    text.setAttribute('font-weight', '600');
+    text.setAttribute('font-family', 'Inter, sans-serif');
+    text.textContent = loc.name;
+
+    pinsG.appendChild(circle);
+    pinsG.appendChild(text);
+
+    // Tooltip on hover
+    circle.addEventListener('mouseenter', (e) => {
+      document.getElementById('tt-name').textContent = loc.name;
+      document.getElementById('tt-name').style.color = loc.color;
+      document.getElementById('tt-city').textContent = '📍 ' + loc.city;
+      document.getElementById('tt-founded').textContent = '🗓 Founded ' + loc.founded;
+      tooltip.classList.add('visible');
+    });
+    circle.addEventListener('mousemove', (e) => {
+      const rect = svg.parentElement.getBoundingClientRect();
+      let tx = e.clientX - rect.left + 14;
+      let ty = e.clientY - rect.top - 10;
+      if (tx + 170 > rect.width) tx -= 180;
+      tooltip.style.left = tx + 'px';
+      tooltip.style.top  = ty + 'px';
+    });
+    circle.addEventListener('mouseleave', () => tooltip.classList.remove('visible'));
+
+    // Legend item
+    const li = document.createElement('div');
+    li.className = 'legend-item';
+    li.innerHTML = `<div class="legend-dot" style="background:${loc.color}"></div><span>${loc.name}</span>`;
+    legend.appendChild(li);
+  });
+}
+
+// ── Escape HTML ────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Fetch & render all ─────────────────────────────────────────────────────
+async function loadAll() {
+  const [models, news, hq] = await Promise.all([
+    fetch('/api/trending-models').then(r => r.json()),
+    fetch('/api/news').then(r => r.json()),
+    fetch('/api/hq-locations').then(r => r.json()),
+  ]);
+
+  buildTrendingChart(models);
+  buildPipelineChart(models);
+  buildModelList(models);
+  buildNewsList(news);
+  buildMap(hq);
+
+  document.getElementById('stat-labs').textContent = hq.length;
+  document.getElementById('last-updated').textContent =
+    'Updated ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+
+// Auto-refresh every 5 minutes
+loadAll();
+setInterval(loadAll, 5 * 60 * 1000);
+</script>
+</body>
+</html>
