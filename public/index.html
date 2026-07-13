@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snip.ly — URL Shortener</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="logo">
+        <span class="logo-icon">✂️</span>
+        <span class="logo-text">Snip.ly</span>
+      </div>
+      <p class="tagline">Shorten. Share. Track.</p>
+    </header>
+
+    <!-- Shorten form -->
+    <section class="card shorten-card">
+      <h2>Shorten a URL</h2>
+      <div class="form-row">
+        <input id="urlInput" type="text" placeholder="https://example.com/your-long-url" />
+        <input id="aliasInput" type="text" placeholder="Custom alias (optional)" maxlength="32" />
+      </div>
+      <div class="form-actions">
+        <button id="shortenBtn" class="btn btn-primary">Shorten</button>
+      </div>
+      <div id="errorMsg" class="error hidden"></div>
+
+      <!-- Result -->
+      <div id="result" class="result hidden">
+        <span class="result-label">Your short link:</span>
+        <a id="shortLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+        <button id="copyBtn" class="btn btn-copy" title="Copy to clipboard">Copy</button>
+        <span id="copiedMsg" class="copied-msg hidden">Copied!</span>
+      </div>
+    </section>
+
+    <!-- Stats summary -->
+    <section class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value" id="totalLinks">0</div>
+        <div class="stat-label">Total Links</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="totalClicks">0</div>
+        <div class="stat-label">Total Clicks</div>
+      </div>
+    </section>
+
+    <!-- Links table -->
+    <section class="card table-card">
+      <h2>All Links</h2>
+      <div class="table-wrapper">
+        <table id="linksTable">
+          <thead>
+            <tr>
+              <th>Original URL</th>
+              <th>Short URL</th>
+              <th>Clicks</th>
+              <th>Created</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="linksBody">
+            <tr id="emptyRow">
+              <td colspan="5" class="empty-state">No links yet. Shorten your first URL above!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
