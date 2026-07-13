@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URL Shortener</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: #94a3b8;
+      margin-top: 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    .container { max-width: 800px; margin: 0 auto; }
+
+    /* Card */
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 1rem;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.2rem;
+    }
+
+    /* Shorten form */
+    .form-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .form-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.65rem 1rem;
+      border-radius: 0.5rem;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .form-row input:focus { border-color: #6366f1; }
+    .form-row input::placeholder { color: #475569; }
+
+    .btn {
+      padding: 0.65rem 1.4rem;
+      border-radius: 0.5rem;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
+    .btn-danger  { background: #ef4444; color: #fff; padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+    .btn-copy    { background: #334155; color: #cbd5e1; padding: 0.35rem 0.75rem; font-size: 0.8rem; white-space: nowrap; }
+    .btn-copy.copied { background: #22c55e; color: #fff; }
+
+    .alias-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .alias-row label { font-size: 0.85rem; color: #94a3b8; white-space: nowrap; }
+    .alias-row input { max-width: 220px; font-size: 0.85rem; }
+
+    /* Error / success messages */
+    .msg {
+      margin-top: 0.9rem;
+      padding: 0.65rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      display: none;
+    }
+    .msg.error   { background: #450a0a; border: 1px solid #ef4444; color: #fca5a5; display: block; }
+    .msg.success { background: #052e16; border: 1px solid #22c55e; color: #86efac; display: block; }
+
+    /* Result box */
+    #result-box {
+      margin-top: 1rem;
+      display: none;
+      align-items: center;
+      gap: 0.75rem;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      flex-wrap: wrap;
+    }
+    #result-box a {
+      color: #818cf8;
+      text-decoration: none;
+      font-weight: 600;
+      word-break: break-all;
+      flex: 1;
+    }
+    #result-box a:hover { text-decoration: underline; }
+
+    /* Stats row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .stat-item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      padding: 1.2rem 1.5rem;
+      text-align: center;
+    }
+
+    .stat-item .value {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-item .label {
+      font-size: 0.8rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 0.25rem;
+    }
+
+    /* Links table */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      color: #64748b;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #1e293b;
+      transition: background 0.12s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #1e293b44; }
+
+    tbody td { padding: 0.7rem 0.75rem; vertical-align: middle; }
+
+    .orig-url {
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #94a3b8;
+    }
+
+    .short-link { color: #818cf8; text-decoration: none; font-weight: 500; }
+    .short-link:hover { text-decoration: underline; }
+
+    .badge-clicks {
+      display: inline-block;
+      background: #1e3a5f;
+      color: #60a5fa;
+      border-radius: 9999px;
+      padding: 0.15rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .date-col { color: #475569; white-space: nowrap; }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: #475569;
+    }
+    .empty-state svg { margin-bottom: 0.75rem; opacity: 0.4; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚡ URL Shortener</h1>
+      <p>Shorten any link in seconds</p>
+    </header>
+
+    <!-- Shorten card -->
+    <div class="card">
+      <h2>Shorten a URL</h2>
+      <div class="form-row">
+        <input type="url" id="url-input" placeholder="https://example.com/very/long/url..." />
+        <button class="btn btn-primary" id="shorten-btn">Shorten</button>
+      </div>
+      <div class="alias-row">
+        <label for="alias-input">Custom alias (optional):</label>
+        <input type="text" id="alias-input" placeholder="my-link" maxlength="32" />
+      </div>
+      <div class="msg" id="form-msg"></div>
+      <div id="result-box">
+        <a id="result-link" href="#" target="_blank"></a>
+        <button class="btn btn-copy" id="copy-btn">Copy</button>
+      </div>
+    </div>
+
+    <!-- Stats card -->
+    <div class="card">
+      <h2>Stats</h2>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="value" id="stat-total-links">0</div>
+          <div class="label">Total Links</div>
+        </div>
+        <div class="stat-item">
+          <div class="value" id="stat-total-clicks">0</div>
+          <div class="label">Total Clicks</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Links table card -->
+    <div class="card">
+      <h2>All Links</h2>
+      <div class="table-wrap">
+        <table id="links-table">
+          <thead>
+            <tr>
+              <th>Original URL</th>
+              <th>Short URL</th>
+              <th>Clicks</th>
+              <th>Created</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="links-tbody">
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.414-1.414M10.172 13.828a4 4 0 015.656 0l4-4a4 4 0 00-5.656-5.656l-1.414 1.414"/></svg>
+                  <p>No links yet — shorten one above!</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BASE = window.location.origin;
+
+    const urlInput    = document.getElementById('url-input');
+    const aliasInput  = document.getElementById('alias-input');
+    const shortenBtn  = document.getElementById('shorten-btn');
+    const formMsg     = document.getElementById('form-msg');
+    const resultBox   = document.getElementById('result-box');
+    const resultLink  = document.getElementById('result-link');
+    const copyBtn     = document.getElementById('copy-btn');
+    const linksTbody  = document.getElementById('links-tbody');
+    const statLinks   = document.getElementById('stat-total-links');
+    const statClicks  = document.getElementById('stat-total-clicks');
+
+    function showMsg(text, type) {
+      formMsg.textContent = text;
+      formMsg.className = `msg ${type}`;
+    }
+
+    function clearMsg() {
+      formMsg.className = 'msg';
+      formMsg.textContent = '';
+    }
+
+    function formatDate(iso) {
+      return new Date(iso).toLocaleDateString(undefined, {
+        month: 'short', day: 'numeric', year: 'numeric'
+      });
+    }
+
+    function renderLinks(links) {
+      statLinks.textContent  = links.length;
+      statClicks.textContent = links.reduce((s, l) => s + l.clickCount, 0);
+
+      if (links.length === 0) {
+        linksTbody.innerHTML = `
+          <tr><td colspan="5">
+            <div class="empty-state">
+              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.414-1.414M10.172 13.828a4 4 0 015.656 0l4-4a4 4 0 00-5.656-5.656l-1.414 1.414"/></svg>
+              <p>No links yet — shorten one above!</p>
+            </div>
+          </td></tr>`;
+        return;
+      }
+
+      linksTbody.innerHTML = links.map(l => {
+        const shortUrl = `${BASE}/${l.shortCode}`;
+        return `
+          <tr>
+            <td><div class="orig-url" title="${escHtml(l.originalUrl)}">${escHtml(l.originalUrl)}</div></td>
+            <td><a class="short-link" href="${escHtml(shortUrl)}" target="_blank">${escHtml(shortUrl)}</a></td>
+            <td><span class="badge-clicks">${l.clickCount}</span></td>
+            <td class="date-col">${formatDate(l.createdAt)}</td>
+            <td><button class="btn btn-danger" onclick="deleteLink('${escHtml(l.shortCode)}')">Delete</button></td>
+          </tr>`;
+      }).join('');
+    }
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadLinks() {
+      try {
+        const res  = await fetch('/api/links');
+        const data = await res.json();
+        renderLinks(data);
+      } catch (e) {
+        console.error('Failed to load links', e);
+      }
+    }
+
+    async function deleteLink(shortCode) {
+      if (!confirm(`Delete /${shortCode}?`)) return;
+      try {
+        await fetch(`/api/links/${shortCode}`, { method: 'DELETE' });
+        loadLinks();
+      } catch (e) {
+        console.error('Delete failed', e);
+      }
+    }
+
+    shortenBtn.addEventListener('click', async () => {
+      clearMsg();
+      resultBox.style.display = 'none';
+
+      const url   = urlInput.value.trim();
+      const alias = aliasInput.value.trim();
+
+      if (!url) { showMsg('Please enter a URL.', 'error'); return; }
+
+      try {
+        const body = { url };
+        if (alias) body.customAlias = alias;
+
+        const res  = await fetch('/api/shorten', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showMsg(data.error || 'Something went wrong.', 'error');
+          return;
+        }
+
+        const shortUrl = `${BASE}/${data.shortCode}`;
+        resultLink.href        = shortUrl;
+        resultLink.textContent = shortUrl;
+        resultBox.style.display = 'flex';
+        showMsg('Link shortened successfully!', 'success');
+
+        urlInput.value  = '';
+        aliasInput.value = '';
+        loadLinks();
+      } catch (e) {
+        showMsg('Network error. Please try again.', 'error');
+      }
+    });
+
+    urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') shortenBtn.click(); });
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(resultLink.href).then(() => {
+        copyBtn.textContent = 'Copied!';
+        copyBtn.classList.add('copied');
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy';
+          copyBtn.classList.remove('copied');
+        }, 2000);
+      });
+    });
+
+    // Initial load
+    loadLinks();
+  </script>
+</body>
+</html>
