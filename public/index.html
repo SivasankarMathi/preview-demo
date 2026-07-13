@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snip — URL Shortener</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page">
+    <!-- Header -->
+    <header>
+      <div class="logo">
+        <span class="logo-icon">✂️</span>
+        <span class="logo-text">Snip</span>
+      </div>
+      <p class="tagline">Shorten. Share. Track.</p>
+    </header>
+
+    <!-- Shorten form -->
+    <section class="card shorten-card">
+      <h2>Shorten a URL</h2>
+      <div class="form-row">
+        <input
+          id="urlInput"
+          type="url"
+          placeholder="https://example.com/your-very-long-url"
+          autocomplete="off"
+        />
+        <input
+          id="aliasInput"
+          type="text"
+          placeholder="Custom alias (optional)"
+          autocomplete="off"
+          maxlength="32"
+        />
+        <button id="shortenBtn" class="btn btn-primary">Shorten</button>
+      </div>
+      <p id="formError" class="error-msg hidden"></p>
+
+      <!-- Result box -->
+      <div id="resultBox" class="result-box hidden">
+        <span class="result-label">Your short link:</span>
+        <a id="resultLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+        <button id="copyBtn" class="btn btn-copy" title="Copy to clipboard">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+               stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span id="copyLabel">Copy</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Stats summary -->
+    <section class="stats-row">
+      <div class="stat-card">
+        <span class="stat-value" id="statLinks">0</span>
+        <span class="stat-label">Total Links</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="statClicks">0</span>
+        <span class="stat-label">Total Clicks</span>
+      </div>
+    </section>
+
+    <!-- Links table -->
+    <section class="card table-card">
+      <h2>All Links</h2>
+      <div class="table-wrapper">
+        <table id="linksTable">
+          <thead>
+            <tr>
+              <th>Original URL</th>
+              <th>Short URL</th>
+              <th>Clicks</th>
+              <th>Created</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="linksBody">
+            <tr id="emptyRow">
+              <td colspan="5" class="empty-state">No links yet. Shorten one above!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
