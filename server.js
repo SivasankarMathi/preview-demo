@@ -82,6 +82,107 @@ app.get('/api/models',    (_req, res) => res.json(MODELS));
 app.get('/api/companies', (_req, res) => res.json(COMPANIES));
 app.get('/health',        (_req, res) => res.json({ status: 'ok', uptime: process.uptime() }));
 
+// ── Login page ───────────────────────────────────────────────────────────────
+
+app.get('/login', (_req, res) => {
+  res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Log In — AI Trends Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #0f0f13;
+      --surface: #18181f;
+      --border:  #2a2a38;
+      --text:    #e2e2ef;
+      --muted:   #8f8fa8;
+      --accent:  #6366f1;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 380px;
+    }
+    .login-card h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .login-card p.sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; }
+    input {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 1.2rem;
+    }
+    input:focus { outline: none; border-color: var(--accent); }
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.1); }
+    .error { color: #f87171; font-size: 0.85rem; margin-top: 0.8rem; display: none; }
+    .footer { margin-top: 1.5rem; text-align: center; font-size: 0.85rem; color: var(--muted); }
+    .footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <h1>Welcome back</h1>
+    <p class="sub">Log in to view the AI Trends Dashboard</p>
+    <form id="login-form" novalidate>
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+      <button type="submit">Log In</button>
+      <p class="error" id="error" role="alert"></p>
+    </form>
+    <p class="footer">No account? <a href="#">Sign up</a> · <a href="/">Back to dashboard</a></p>
+  </main>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const err = document.getElementById('error');
+      if (!email || !password) {
+        err.textContent = 'Please enter both email and password.';
+        err.style.display = 'block';
+        return;
+      }
+      err.style.display = 'none';
+      window.location.href = '/';
+    });
+  </script>
+</body>
+</html>`);
+});
+
 // ── Dashboard HTML ────────────────────────────────────────────────────────────
 
 app.get('/', (_req, res) => {
